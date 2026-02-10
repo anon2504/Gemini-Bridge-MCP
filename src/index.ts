@@ -78,9 +78,35 @@ server.tool(
     let finalResponseText = "";
 
     while (loopCount < MAX_LOOPS) {
+        // 0. Pre-process Files (The "Copy-Paste" Strategy)
+        // Instead of uploading via browser, we read files here and paste them into the prompt.
+        let fileContext = "";
+        if (currentFiles.length > 0) {
+            fileContext += "\n\n--- FILE CONTEXT ---\n";
+            for (const filePath of currentFiles) {
+                try {
+                    if (fs.existsSync(filePath)) {
+                        const content = fs.readFileSync(filePath, 'utf-8');
+                        fileContext += `\nFile: ${filePath}\n\`\`\`\n${content}\n\`\`\`\n`;
+                    } else {
+                        console.warn(`[Bridge] File not found: ${filePath}`);
+                    }
+                } catch (err) {
+                    console.error(`[Bridge] Error reading ${filePath}:`, err);
+                }
+            }
+            fileContext += "\n--- END CONTEXT ---\n";
+        }
+
+        // Append context to prompt (or prepend? Prepend is usually better for context)
+        // But we want the User Query to be prominent.
+        // Let's append context after the query for "Here is the context" flow.
+        const promptWithContext = fullPrompt + fileContext;
+
         // A. Send to Gemini
         console.error(`[Bridge] Loop ${loopCount}: Sending to Gemini...`);
-        const rawResponse = await browser.sendPrompt(taskId, fullPrompt, currentFiles);
+        // Pass EMPTY array for filePaths since we embedded them in text
+        const rawResponse = await browser.sendPrompt(taskId, promptWithContext, []); 
         
         // B. Parse
         const result = parseGeminiResponse(rawResponse);

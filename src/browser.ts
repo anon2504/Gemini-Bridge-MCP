@@ -88,64 +88,9 @@ export class GeminiBrowser {
   async sendPrompt(taskId: string, text: string, filePaths: string[] = []): Promise<string> {
     const page = await this.getPageForTask(taskId);
 
-    // 1. Handle File Uploads
-    if (filePaths.length > 0) {
-      // Gemini usually has a hidden file input or we need to trigger the plus button
-      // Strategy: Find input[type="file"] - it exists in the DOM often even if hidden
-      // If not, click the "Plus" button first.
-      
-      try {
-        // Try to find the file input directly first
-        let fileInput = await page.$('input[type="file"]');
-        
-        if (!fileInput) {
-            // Click "Add to prompt" button (Plus icon) to reveal input
-            // Selector might need tuning. Searching by aria-label often works.
-            const plusButton = await page.getByLabel('Upload files', { exact: false }).first()
-                             .or(page.getByLabel('Add files', { exact: false }).first())
-                             .or(page.getByRole('button', { name: 'Add' }).first());
-                             
-            if (await plusButton.isVisible()) {
-                await plusButton.click();
-                
-                // After clicking Plus, look for "Upload" menu item
-                // Patiently wait for the menu to appear
-                const uploadMenuItem = page.getByText('Upload from computer')
-                                       .or(page.getByText('Upload image'))
-                                       .or(page.getByText('Upload file'));
-                
-                try {
-                    await uploadMenuItem.first().waitFor({ state: 'visible', timeout: 3000 });
-                    
-                    // If it's a menu, we might need a file chooser
-                    const [fileChooser] = await Promise.all([
-                        page.waitForEvent('filechooser'),
-                        uploadMenuItem.first().click()
-                    ]);
-                    await fileChooser.setFiles(filePaths);
-                    // Wait for upload thumbnail to process
-                    await page.waitForTimeout(3000);
-                    // Continue to send logic (don't return string, just break this block)
-                    fileInput = null; // Mark as handled
-                } catch (e) {
-                    console.warn("Menu item not found or clickable, trying fallback input...");
-                    // If no menu, maybe the input appeared?
-                    fileInput = await page.$('input[type="file"]');
-                }
-            }
-        }
-
-        if (fileInput) {
-           await fileInput.setInputFiles(filePaths);
-           // Wait for upload to process (spinner to disappear)
-           await page.waitForTimeout(2000); 
-        } else {
-           console.error("Could not find file input for upload.");
-        }
-      } catch (e) {
-        console.error("File upload failed:", e);
-      }
-    }
+    // 1. Handle File Uploads - REMOVED (Replaced by System Prompt Context)
+    // The bridge now reads files in Node.js and pastes them into the prompt text.
+    // This avoids the flaky UI automation of the "Plus" button.
 
     // 2. Type Prompt
     // Strategy: Click the rich-textarea. 
