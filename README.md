@@ -7,7 +7,7 @@
 [![Playwright](https://img.shields.io/badge/Playwright-Headless-green.svg)](https://playwright.dev/)
 [![MCP](https://img.shields.io/badge/Protocol-MCP-orange.svg)](https://modelcontextprotocol.io/)
 
-### **The Missing Link between your AI Editor and Google's Gemini 1.5 Pro.**
+### **The Missing Link between your AI Editor and Google's Gemini 3 Pro.**
 
 *Unlimited Context. Web Reasoning. Zero API Costs.*
 
@@ -19,7 +19,7 @@
 
 ## ⚡ The Problem
 You love AI editors like **OpenCode**, **Cursor**, or **Windsurf**.
-But you also love **Gemini 1.5 Pro**'s massive **1M+ token context window** and superior reasoning capabilities.
+But you also love **Gemini 3 Pro**'s massive **1M+ token context window** and superior reasoning capabilities.
 Paying for API keys adds up, and copy-pasting code back and forth is painful.
 
 ## 🚀 The Solution
